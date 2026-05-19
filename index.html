@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GesTemps</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f0;color:#222;font-size:15px}
+.app{max-width:960px;margin:0 auto;padding:16px}
+nav{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid #ddd;padding-bottom:12px;flex-wrap:wrap}
+.tab{padding:8px 16px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:#555}
+.tab.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.section{display:none}.section.active{display:block}
+h2{font-size:18px;font-weight:500;margin-bottom:16px}
+h3{font-size:15px;font-weight:500;margin-bottom:10px}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:16px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:14px;margin-top:4px;font-family:inherit}
+label{font-size:13px;color:#555;display:block;margin-top:10px}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:500}
+.btn-primary{background:#1D9E75;color:#fff}
+.btn-secondary{background:#fff;color:#333;border:1px solid #ccc}
+.btn-danger{background:#E24B4A;color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500}
+.badge-green{background:#E1F5EE;color:#0F6E56}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+.badge-purple{background:#EEEDFE;color:#534AB7}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.stat{background:#f9f9f6;border-radius:8px;padding:12px;text-align:center}
+.stat-val{font-size:22px;font-weight:500;color:#1D9E75}
+.stat-lbl{font-size:12px;color:#888;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px;background:#f5f5f0;color:#666;font-weight:500;border-bottom:1px solid #e0e0e0}
+td{padding:8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin:8px 0}
+.alert-success{background:#E1F5EE;color:#0F6E56}
+.alert-error{background:#FCEBEB;color:#A32D2D}
+.alert-info{background:#E6F1FB;color:#185FA5}
+.hero{background:#1D9E75;color:#fff;border-radius:12px;padding:24px;text-align:center;margin-bottom:16px}
+.hero h2{color:#fff;font-size:22px}.hero p{opacity:.85;font-size:14px;margin-top:6px}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.choice-card{border:2px solid #e0e0e0;border-radius:10px;padding:16px;text-align:center;cursor:pointer;background:#fff}
+.choice-card:hover{border-color:#1D9E75}.choice-card .ico{font-size:26px;margin-bottom:8px}
+.choice-card .lbl{font-size:13px;font-weight:500}.choice-card .sub{font-size:11px;color:#888;margin-top:3px}
+.inter-btn{padding:12px;border-radius:10px;border:2px solid #e0e0e0;cursor:pointer;background:#fff;width:100%;margin-bottom:8px;display:flex;align-items:center;gap:10px;text-align:left}
+.inter-btn:hover{border-color:#1D9E75}.inter-btn.selected{border-color:#1D9E75;background:#E1F5EE}
+.big-btn{width:100%;padding:16px;border-radius:12px;border:none;font-size:16px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-arrive{background:#1D9E75;color:#fff}.btn-depart{background:#E24B4A;color:#fff}
+.avatar{width:36px;height:36px;border-radius:50%;background:#E1F5EE;color:#0F6E56;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.flex{display:flex;align-items:center;gap:10px}
+.hidden{display:none}
+.mode-section{display:none}.mode-section.active{display:block}
+.tabs-inner{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab-inner{padding:6px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;color:#555}
+.tab-inner.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.pending-row{background:#FAEEDA}
+pre#export-zone{white-space:pre;font-family:monospace;font-size:12px;background:#f5f5f0;padding:12px;border-radius:8px;overflow:auto;max-height:300px;border:1px solid #ddd}
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:flex-end}
+.filter-row .field{display:flex;flex-direction:column;min-width:130px}
+.filter-row label{margin-top:0}
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f5f5f0}
+.login-box{background:#fff;border-radius:16px;padding:32px;width:340px;border:1px solid #e0e0e0;text-align:center}
+.login-logo{background:#1D9E75;color:#fff;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;margin:0 auto 16px}
+.pin-input{font-size:22px;letter-spacing:8px;text-align:center;font-weight:500}
+/* SPINNER */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #ccc;border-top-color:#1D9E75;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ══ ÉCRAN DE CONNEXION ══ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">G</div>
+    <h2 style="font-size:20px;margin-bottom:4px">GesTemps</h2>
+    <p style="font-size:13px;color:#888;margin-bottom:20px">Connectez-vous pour continuer</p>
+    <label>Numéro de personnel</label>
+    <input type="text" id="login-numero" placeholder="Ex: INT001 ou ADM000" style="text-align:center">
+    <label style="margin-top:12px">Code PIN (4 chiffres)</label>
+    <input type="password" id="login-pin" class="pin-input" maxlength="4" placeholder="••••">
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="seConnecter()">Se connecter</button>
+    <div id="login-msg" style="margin-top:10px"></div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee">
+      <p style="font-size:11px;color:#bbb">⚙️ Première utilisation ?</p>
+      <input type="text" id="setup-url" placeholder="Collez votre URL Apps Script ici" style="font-size:12px;margin-top:6px">
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px;width:100%" onclick="sauvegarderURL()">Enregistrer l'URL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APPLICATION PRINCIPALE ══ -->
+<div id="main-app" class="app hidden">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="background:#1D9E75;color:#fff;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">G</div>
+      <div><strong style="font-size:16px">GesTemps</strong><br><span id="user-label" style="font-size:12px;color:#888"></span></div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="seDeconnecter()">Déconnexion</button>
+  </div>
+
+  <nav id="main-nav"></nav>
+
+  <!-- ── POINTAGE ── -->
+  <div id="tab-pointage" class="section">
+    <div id="mode-choix">
+      <div class="hero"><h2>Enregistrer des heures</h2><p>Choisissez votre type de pointage</p></div>
+      <div class="choice-grid" id="mode-choix-cards"></div>
+    </div>
+    <!-- TERRAIN -->
+    <div id="mode-terrain" class="mode-section">
+      <div id="terrain-client-select">
+        <button class="btn btn-secondary btn-sm" onclick="retourModeChoix()" style="margin-bottom:12px">← Retour</button>
+        <h3 style="margin-bottom:10px">Sélectionnez le client</h3>
+        <div id="client-list-pointage"></div>
+      </div>
+      <div id="terrain-form" class="hidden">
+        <button class="btn btn-secondary btn-sm" onclick="retourClientTerrain()" style="margin-bottom:12px">← Retour clients</button>
+        <div id="terrain-header" class="card" style="margin-bottom:12px"></div>
+        <div class="card">
+          <h3>Qui êtes-vous ?</h3>
+          <div id="inter-list-terrain"></div>
+          <label>Ou saisissez votre numéro</label>
+          <input type="text" id="inter-manual-terrain" placeholder="Ex: INT001">
+          <button class="big-btn btn-arrive" onclick="enregistrerArrivee()">✅ Enregistrer l'arrivée</button>
+          <button class="big-btn btn-depart" onclick="enregistrerDepart()">🔴 Enregistrer le départ</button>
+          <div id="terrain-msg"></div>
+        </div>
+      </div>
+    </div>
+    <!-- TÉLÉTRAVAIL -->
+    <div id="mode-teletravail" class="mode-section">
+      <button class="btn btn-secondary btn-sm" onclick="retourModeChoix()" style="margin-bottom:12px">← Retour</button>
+      <div class="card">
+        <h3>Pointage télétravail / bureau</h3>
+        <p style="font-size:13px;color:#666;margin-bottom:12px">Saisissez vos horaires. Ils seront soumis à validation.</p>
+        <label>Qui êtes-vous ?</label>
+        <select id="tt-inter"><option value="">-- Sélectionnez --</option></select>
+        <div class="grid2">
+          <div><label>Date</label><input type="date" id="tt-date"></div>
+          <div><label>Type</label>
+            <select id="tt-type">
+              <option value="teletravail">Télétravail</option>
+              <option value="bureau">Présentiel bureau</option>
+              <option value="formation">Formation</option>
+              <option value="deplacement">Déplacement</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div><label>Début</label><input type="time" id="tt-debut" value="09:00"></div>
+          <div><label>Fin</label><input type="time" id="tt-fin" value="17:00"></div>
+        </div>
+        <label>Commentaire (optionnel)</label>
+        <input type="text" id="tt-comment" placeholder="Ex: réunion coordination...">
+        <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="validerTeletravail()">✅ Valider mes heures</button>
+        <div id="tt-msg"></div>
+      </div>
+    </div>
+    <!-- MANUEL -->
+    <div id="mode-manuel" class="mode-section">
+      <button class="btn btn-secondary btn-sm" onclick="retourModeChoix()" style="margin-bottom:12px">← Retour</button>
+      <div class="card">
+        <h3>Saisie manuelle d'intervention</h3>
+        <p style="font-size:13px;color:#666;margin-bottom:12px">Sera marquée <span class="badge badge-amber">manuelle</span> et soumise à validation.</p>
+        <label>Intervenant</label><select id="man-inter"><option value="">-- Sélectionnez --</option></select>
+        <label>Client</label><select id="man-client"><option value="">-- Sélectionnez --</option></select>
+        <label>Date</label><input type="date" id="man-date">
+        <div class="grid2">
+          <div><label>Arrivée</label><input type="time" id="man-arrivee" value="09:00"></div>
+          <div><label>Départ</label><input type="time" id="man-depart" value="11:00"></div>
+        </div>
+        <label>Motif</label>
+        <select id="man-motif">
+          <option value="telephone_decharge">Téléphone déchargé</option>
+          <option value="pas_reseau">Pas de réseau</option>
+          <option value="qr_illisible">QR code illisible</option>
+          <option value="oubli">Oubli de pointage</option>
+          <option value="autre">Autre</option>
+        </select>
+        <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="validerManuel()">✅ Enregistrer</button>
+        <div id="man-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MES HEURES ── -->
+  <div id="tab-mesheures" class="section">
+    <h2>Mes heures</h2>
+    <div class="filter-row">
+      <div class="field"><label>Période</label>
+        <select id="mh-periode" onchange="chargerMesHeures()">
+          <option value="semaine">Cette semaine</option>
+          <option value="mois" selected>Ce mois</option>
+          <option value="mois-1">Mois précédent</option>
+        </select>
+      </div>
+    </div>
+    <div id="mh-stats" class="grid3" style="margin-bottom:16px"></div>
+    <div class="card"><div id="mh-content"></div></div>
+  </div>
+
+  <!-- ── CLIENTS ── -->
+  <div id="tab-clients" class="section">
+    <h2>Gestion des clients</h2>
+    <div class="card">
+      <h3>Ajouter un client</h3>
+      <div class="grid2">
+        <div><label>Prénom</label><input type="text" id="client-prenom" placeholder="Marie"></div>
+        <div><label>Nom</label><input type="text" id="client-nom" placeholder="Dupont"></div>
+      </div>
+      <label>Adresse</label><input type="text" id="client-adresse" placeholder="12 rue des lilas, 44000 Nantes">
+      <button class="btn btn-primary" style="margin-top:12px" onclick="ajouterClient()">+ Ajouter</button>
+      <div id="client-msg"></div>
+    </div>
+    <div id="client-list"></div>
+  </div>
+
+  <!-- ── PERSONNEL ── -->
+  <div id="tab-personnel" class="section">
+    <h2>Gestion du personnel</h2>
+    <div class="card">
+      <h3>Ajouter un membre</h3>
+      <div class="grid2">
+        <div><label>Prénom</label><input type="text" id="p-prenom" placeholder="Sophie"></div>
+        <div><label>Nom</label><input type="text" id="p-nom" placeholder="Martin"></div>
+      </div>
+      <div class="grid2">
+        <div><label>N° (auto si vide)</label><input type="text" id="p-num" placeholder="INT001"></div>
+        <div><label>Rôle</label>
+          <select id="p-role">
+            <option value="terrain">Intervenant terrain</option>
+            <option value="admin_assoc">Personnel administratif</option>
+            <option value="admin">Administrateur</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label>PIN (4 chiffres)</label><input type="password" id="p-pin" placeholder="1234" maxlength="4"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="ajouterPersonnel()">+ Ajouter</button>
+      <div id="p-msg"></div>
+    </div>
+    <div id="personnel-list"></div>
+  </div>
+
+  <!-- ── RAPPORTS ── -->
+  <div id="tab-rapports" class="section">
+    <h2>Rapports d'heures</h2>
+    <div class="filter-row">
+      <div class="field"><label>Période</label>
+        <select id="r-periode" onchange="onPeriodeChange()">
+          <option value="semaine">Cette semaine</option>
+          <option value="semaine-1">Semaine précédente</option>
+          <option value="mois" selected>Ce mois</option>
+          <option value="mois-1">Mois précédent</option>
+          <option value="custom">Personnalisée</option>
+        </select>
+      </div>
+      <div class="field hidden" id="cd1"><label>Du</label><input type="date" id="r-debut" onchange="genererRapport()"></div>
+      <div class="field hidden" id="cd2"><label>Au</label><input type="date" id="r-fin" onchange="genererRapport()"></div>
+      <div class="field" id="r-filter-inter-wrap"><label>Intervenant</label>
+        <select id="r-inter" onchange="genererRapport()"><option value="">Tous</option></select>
+      </div>
+      <div class="field" id="r-filter-client-wrap"><label>Client</label>
+        <select id="r-client" onchange="genererRapport()"><option value="">Tous</option></select>
+      </div>
+      <div><label>&nbsp;</label><button class="btn btn-primary btn-sm" onclick="genererRapport()" style="margin-top:4px">Actualiser</button></div>
+    </div>
+    <div id="r-stats" class="grid4" style="margin-bottom:16px"></div>
+    <div class="tabs-inner">
+      <button class="tab-inner active" onclick="switchRTab('synthese',this)">Synthèse</button>
+      <button class="tab-inner" onclick="switchRTab('detail',this)">Détail terrain</button>
+      <button class="tab-inner" onclick="switchRTab('admin',this)">Heures admin</button>
+      <button class="tab-inner" onclick="switchRTab('attente',this)" id="tab-attente-btn">⏳ En attente</button>
+    </div>
+    <div id="rtab-synthese" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3>Synthèse par intervenant</h3>
+        <button class="btn btn-secondary btn-sm" onclick="exporterCSV()">⬇ CSV comptable</button>
+      </div>
+      <div id="r-synthese"></div>
+    </div>
+    <div id="rtab-detail" class="card hidden"><h3 style="margin-bottom:10px">Détail interventions terrain</h3><div id="r-detail"></div></div>
+    <div id="rtab-admin" class="card hidden"><h3 style="margin-bottom:10px">Heures administratives</h3><div id="r-admin"></div></div>
+    <div id="rtab-attente" class="card hidden">
+      <h3 style="margin-bottom:8px">Saisies en attente de validation</h3>
+      <div id="r-attente"></div>
+    </div>
+    <div id="export-container" class="hidden card" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3>Export CSV</h3><button class="btn btn-secondary btn-sm" onclick="copierCSV()">📋 Copier</button>
+      </div>
+      <pre id="export-zone"></pre>
+    </div>
+  </div>
+
+  <!-- ── MON COMPTE ── -->
+  <div id="tab-compte" class="section">
+    <h2>Mon compte</h2>
+    <div class="card">
+      <h3>Changer mon PIN</h3>
+      <label>Ancien PIN</label><input type="password" id="old-pin" maxlength="4" class="pin-input" placeholder="••••">
+      <label>Nouveau PIN</label><input type="password" id="new-pin" maxlength="4" class="pin-input" placeholder="••••">
+      <label>Confirmer</label><input type="password" id="new-pin2" maxlength="4" class="pin-input" placeholder="••••">
+      <button class="btn btn-primary" style="margin-top:12px" onclick="changerPIN()">Modifier le PIN</button>
+      <div id="pin-msg"></div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN / QR ── -->
+  <div id="tab-admin" class="section">
+    <h2>Administration</h2>
+    <div class="card">
+      <h3>QR Codes clients</h3>
+      <select id="qr-select" onchange="genererQR()"><option value="">-- Choisir un client --</option></select>
+      <div id="qr-zone" class="hidden" style="margin-top:16px;text-align:center">
+        <p id="qr-label" style="font-weight:500;margin-bottom:12px"></p>
+        <div id="qr-canvas"></div>
+        <p style="font-size:11px;color:#999;margin-top:10px">Imprimez et affichez chez le client</p>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Initialisation Google Sheets</h3>
+      <p style="font-size:13px;color:#666;margin-bottom:10px">Créer automatiquement les onglets dans votre Google Sheets.</p>
+      <button class="btn btn-secondary" onclick="initialiserSheets()">⚙️ Initialiser les onglets</button>
+      <div id="init-msg"></div>
+    </div>
+  </div>
+
+</div><!-- fin main-app -->
+
+<script>
+// ════════════════════════════════════════════
+//  CONFIG — REMPLACEZ PAR VOTRE URL APPS SCRIPT
+// ════════════════════════════════════════════
+let SCRIPT_URL = localStorage.getItem('gestemps_url') || "";
+
+function sauvegarderURL() {
+  const u = document.getElementById('setup-url').value.trim();
+  if (!u) return;
+  SCRIPT_URL = u;
+  localStorage.setItem('gestemps_url', u);
+  showMsg('login-msg', 'URL enregistrée !', true);
+}
+
+// ════════════════════════════════════════════
+//  ÉTAT GLOBAL
+// ════════════════════════════════════════════
+let currentUser  = null;
+let allClients   = [];
+let allPersonnel = [];
+let allPointages = [];
+
+// ════════════════════════════════════════════
+//  API
+// ════════════════════════════════════════════
+async function api(action, extra = {}) {
+  if (!SCRIPT_URL) { alert("URL Apps Script non configurée. Collez-la dans le champ en bas de l'écran de connexion."); return null; }
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action, ...extra })
+    });
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    return { ok: false, message: "Erreur réseau : " + e.message };
+  }
+}
+
+// ════════════════════════════════════════════
+//  AUTHENTIFICATION
+// ════════════════════════════════════════════
+async function seConnecter() {
+  const num = document.getElementById('login-numero').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  if (!num || !pin) { showMsg('login-msg', 'Remplissez les deux champs.', false); return; }
+  showMsg('login-msg', '<span class="spinner"></span>Connexion...', true);
+  const r = await api('login', { numero: num, pin });
+  if (!r) return;
+  if (!r.ok) { showMsg('login-msg', r.message, false); return; }
+  currentUser = r.user;
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('user-label').textContent = `${currentUser.prenom} ${currentUser.nom} · ${roleLabel(currentUser.role)}`;
+  await chargerDonnees();
+  construireNav();
+  showTab('pointage');
+}
+
+function seDeconnecter() {
+  currentUser = null; allClients = []; allPersonnel = []; allPointages = [];
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-pin').value = '';
+}
+
+function roleLabel(r) {
+  return r === 'admin' ? '👑 Admin' : r === 'admin_assoc' ? '🖥️ Administratif' : '🏠 Intervenant';
+}
+
+// ════════════════════════════════════════════
+//  CHARGEMENT DONNÉES
+// ════════════════════════════════════════════
+async function chargerDonnees() {
+  const [rc, rp, rpt] = await Promise.all([
+    api('listerClients'),
+    api('listerUtilisateurs'),
+    api('listerPointages', { filtres: {} })
+  ]);
+  allClients   = rc?.data  || [];
+  allPersonnel = rp?.data  || [];
+  allPointages = rpt?.data || [];
+}
+
+// ════════════════════════════════════════════
+//  NAVIGATION (selon rôle)
+// ════════════════════════════════════════════
+function construireNav() {
+  const r = currentUser.role;
+  const tabs = [{ id: 'pointage', label: '📍 Pointage' }];
+  if (r === 'terrain') tabs.push({ id: 'mesheures', label: '🕐 Mes heures' });
+  if (r === 'admin_assoc') {
+    tabs.push({ id: 'mesheures', label: '🕐 Mes heures' });
+    tabs.push({ id: 'rapports', label: '📊 Rapports' });
+  }
+  if (r === 'admin') {
+    tabs.push({ id: 'clients',   label: '👥 Clients' });
+    tabs.push({ id: 'personnel', label: '🧑‍💼 Personnel' });
+    tabs.push({ id: 'rapports',  label: '📊 Rapports' });
+    tabs.push({ id: 'admin',     label: '⚙️ Admin' });
+  }
+  tabs.push({ id: 'compte', label: '👤 Mon compte' });
+  const nav = document.getElementById('main-nav');
+  nav.innerHTML = tabs.map(t =>
+    `<button class="tab" id="nav-${t.id}" onclick="showTab('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function showTab(t) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById('tab-' + t);
+  const btn = document.getElementById('nav-' + t);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+  retourModeChoix();
+  if (t === 'pointage')   initPointage();
+  if (t === 'mesheures')  chargerMesHeures();
+  if (t === 'clients')    renderClients();
+  if (t === 'personnel')  renderPersonnel();
+  if (t === 'rapports')   { initRapportFiltres(); genererRapport(); }
+  if (t === 'admin')      renderQRSelect();
+}
+
+// ════════════════════════════════════════════
+//  UTILITAIRES
+// ════════════════════════════════════════════
+function showMsg(id, txt, ok = true) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<div class="alert alert-${ok ? 'success' : 'error'}">${txt}</div>`;
+  if (ok) setTimeout(() => { if (el) el.innerHTML = ''; }, 3500);
+}
+function initiales(p, n) { return ((p || '?')[0] + (n || '?')[0]).toUpperCase(); }
+function today() { return new Date().toISOString().slice(0, 10); }
+function tsFromDT(date, time) { return new Date(date + 'T' + time + ':00').getTime(); }
+function fmtDuree(min) {
+  if (!min) return '—';
+  const h = Math.floor(min / 60), m = min % 60;
+  return h + 'h' + String(m).padStart(2, '0');
+}
+function fmtDate(str) {
+  if (!str) return '—';
+  const d = new Date(str);
+  return isNaN(d) ? str : d.toLocaleDateString('fr-FR');
+}
+function fmtHeure(str) {
+  if (!str) return '—';
+  const d = new Date(str);
+  return isNaN(d) ? str : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ════════════════════════════════════════════
+//  POINTAGE
+// ════════════════════════════════════════════
+function initPointage() {
+  const r = currentUser.role;
+  const cards = [];
+  cards.push({ mode: 'terrain', ico: '🏠', lbl: 'Domicile', sub: 'Arrivée / départ chez un client' });
+  if (r === 'admin_assoc' || r === 'admin')
+    cards.push({ mode: 'teletravail', ico: '💻', lbl: 'Télétravail / bureau', sub: 'Personnel administratif' });
+  cards.push({ mode: 'manuel', ico: '✏️', lbl: 'Saisie manuelle', sub: 'QR indisponible ou rattrapage' });
+  document.getElementById('mode-choix-cards').innerHTML = cards.map(c =>
+    `<div class="choice-card" onclick="choisirMode('${c.mode}')">
+      <div class="ico">${c.ico}</div><div class="lbl">${c.lbl}</div><div class="sub">${c.sub}</div>
+    </div>`).join('');
+}
+
+function choisirMode(mode) {
+  document.getElementById('mode-choix').classList.add('hidden');
+  ['terrain', 'teletravail', 'manuel'].forEach(m => document.getElementById('mode-' + m).classList.remove('active'));
+  document.getElementById('mode-' + mode).classList.add('active');
+  if (mode === 'terrain') renderClientListPointage();
+  if (mode === 'teletravail') initTT();
+  if (mode === 'manuel') initManuel();
+}
+function retourModeChoix() {
+  document.getElementById('mode-choix').classList.remove('hidden');
+  ['terrain', 'teletravail', 'manuel'].forEach(m => document.getElementById('mode-' + m).classList.remove('active'));
+  clientSelectionne = null; interNum = null;
+  const tf = document.getElementById('terrain-form');
+  const tc = document.getElementById('terrain-client-select');
+  if (tf) { tf.classList.add('hidden'); tc.classList.remove('hidden'); }
+}
+
+// TERRAIN
+let clientSelectionne = null, interNum = null;
+function renderClientListPointage() {
+  const el = document.getElementById('client-list-pointage');
+  if (!allClients.length) { el.innerHTML = '<div class="card" style="color:#999;font-size:13px">Aucun client.</div>'; return; }
+  el.innerHTML = allClients.map(c =>
+    `<div class="inter-btn" onclick="selectionnerClient('${c.id}')">
+      <div class="avatar">${initiales(c.prenom, c.nom)}</div>
+      <div><strong>${c.prenom} ${c.nom}</strong><br><span style="font-size:12px;color:#888">${c.adresse || ''}</span></div>
+    </div>`).join('');
+}
+function selectionnerClient(id) {
+  clientSelectionne = allClients.find(c => c.id === id);
+  document.getElementById('terrain-client-select').classList.add('hidden');
+  document.getElementById('terrain-form').classList.remove('hidden');
+  document.getElementById('terrain-header').innerHTML =
+    `<div class="flex"><div class="avatar" style="width:44px;height:44px;font-size:16px">${initiales(clientSelectionne.prenom, clientSelectionne.nom)}</div>
+    <div><strong style="font-size:16px">${clientSelectionne.prenom} ${clientSelectionne.nom}</strong><br>
+    <span style="font-size:12px;color:#888">${clientSelectionne.adresse || ''}</span></div></div>`;
+  const terrain = allPersonnel.filter(p => p.role === 'terrain');
+  document.getElementById('inter-list-terrain').innerHTML = terrain.map(p =>
+    `<div class="inter-btn" onclick="selectInter(this,'${p.numero}')">
+      <div class="avatar" style="background:#E6F1FB;color:#185FA5">${initiales(p.prenom, p.nom)}</div>
+      <div><strong>${p.prenom} ${p.nom}</strong> <span style="color:#888">· ${p.numero}</span></div>
+    </div>`).join('');
+}
+function selectInter(el, num) {
+  document.querySelectorAll('#inter-list-terrain .inter-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected'); interNum = num;
+  document.getElementById('inter-manual-terrain').value = '';
+}
+function getInterNum() { return document.getElementById('inter-manual-terrain').value.trim() || interNum; }
+
+async function enregistrerArrivee() {
+  const num = getInterNum();
+  if (!num) { showMsg('terrain-msg', 'Sélectionnez ou saisissez un numéro.', false); return; }
+  showMsg('terrain-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const r = await api('ajouterPointage', { data: {
+    type: 'terrain', source: 'qr', interNum: num,
+    clientId: clientSelectionne.id, arrivee: Date.now(), depart: null, statut: 'valide'
+  }});
+  if (r?.ok) {
+    showMsg('terrain-msg', `✅ Arrivée enregistrée à ${new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'})}`);
+    await chargerDonnees();
+  } else showMsg('terrain-msg', r?.message || 'Erreur.', false);
+}
+async function enregistrerDepart() {
+  const num = getInterNum();
+  if (!num) { showMsg('terrain-msg', 'Sélectionnez ou saisissez un numéro.', false); return; }
+  // Chercher l'arrivée ouverte dans les pointages
+  const ouvert = allPointages.find(p =>
+    p.interNum === num && p.clientId === clientSelectionne.id &&
+    p.type === 'terrain' && !p.depart
+  );
+  if (!ouvert) { showMsg('terrain-msg', 'Aucune arrivée trouvée pour cet intervenant.', false); return; }
+  showMsg('terrain-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const dep = Date.now();
+  const duree = Math.round((dep - new Date(ouvert.arrivee).getTime()) / 60000);
+  const r = await api('ajouterPointage', { data: {
+    type: 'terrain', source: 'qr', interNum: num,
+    clientId: clientSelectionne.id,
+    arrivee: new Date(ouvert.arrivee).getTime(), depart: dep, statut: 'valide'
+  }});
+  if (r?.ok) {
+    showMsg('terrain-msg', `🔴 Départ enregistré — Durée : ${fmtDuree(duree)}`);
+    await chargerDonnees();
+  } else showMsg('terrain-msg', r?.message || 'Erreur.', false);
+}
+function retourClientTerrain() {
+  clientSelectionne = null; interNum = null;
+  document.getElementById('terrain-form').classList.add('hidden');
+  document.getElementById('terrain-client-select').classList.remove('hidden');
+}
+
+// TÉLÉTRAVAIL
+function initTT() {
+  document.getElementById('tt-date').value = today();
+  const s = document.getElementById('tt-inter');
+  const admins = allPersonnel.filter(p => p.role === 'admin_assoc' || p.role === 'admin');
+  s.innerHTML = '<option value="">-- Sélectionnez --</option>' +
+    admins.map(p => `<option value="${p.numero}">${p.prenom} ${p.nom}</option>`).join('');
+  if (currentUser.role !== 'admin') {
+    s.value = currentUser.numero; s.disabled = true;
+  }
+}
+async function validerTeletravail() {
+  const num = document.getElementById('tt-inter').value;
+  const date = document.getElementById('tt-date').value;
+  const debut = document.getElementById('tt-debut').value;
+  const fin = document.getElementById('tt-fin').value;
+  const type = document.getElementById('tt-type').value;
+  const comment = document.getElementById('tt-comment').value.trim();
+  if (!num || !date || !debut || !fin) { showMsg('tt-msg', 'Tous les champs sont obligatoires.', false); return; }
+  const ts1 = tsFromDT(date, debut), ts2 = tsFromDT(date, fin);
+  if (ts2 <= ts1) { showMsg('tt-msg', 'Fin doit être après début.', false); return; }
+  showMsg('tt-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const statut = currentUser.role === 'admin' ? 'valide' : 'attente';
+  const r = await api('ajouterPointage', { data: {
+    type: 'admin', source: 'auto', interNum: num,
+    arrivee: ts1, depart: ts2, typeAdmin: type,
+    commentaire: comment, statut, clientId: null
+  }});
+  if (r?.ok) {
+    showMsg('tt-msg', `✅ Heures enregistrées (${fmtDuree(Math.round((ts2-ts1)/60000))}). ${statut==='attente'?'En attente de validation.':''}`);
+    document.getElementById('tt-comment').value = '';
+    await chargerDonnees();
+  } else showMsg('tt-msg', r?.message || 'Erreur.', false);
+}
+
+// MANUEL
+function initManuel() {
+  document.getElementById('man-date').value = today();
+  const si = document.getElementById('man-inter');
+  const sc = document.getElementById('man-client');
+  const terrain = allPersonnel.filter(p => p.role === 'terrain');
+  si.innerHTML = '<option value="">-- Sélectionnez --</option>' +
+    terrain.map(p => `<option value="${p.numero}">${p.prenom} ${p.nom} (${p.numero})</option>`).join('');
+  sc.innerHTML = '<option value="">-- Sélectionnez --</option>' +
+    allClients.map(c => `<option value="${c.id}">${c.prenom} ${c.nom}</option>`).join('');
+  // Pré-sélectionner si intervenant terrain
+  if (currentUser.role === 'terrain') { si.value = currentUser.numero; si.disabled = true; }
+}
+async function validerManuel() {
+  const num = document.getElementById('man-inter').value;
+  const cid = document.getElementById('man-client').value;
+  const date = document.getElementById('man-date').value;
+  const arr = document.getElementById('man-arrivee').value;
+  const dep = document.getElementById('man-depart').value;
+  const motif = document.getElementById('man-motif').value;
+  if (!num || !cid || !date || !arr || !dep) { showMsg('man-msg', 'Tous les champs sont obligatoires.', false); return; }
+  const ts1 = tsFromDT(date, arr), ts2 = tsFromDT(date, dep);
+  if (ts2 <= ts1) { showMsg('man-msg', 'Départ doit être après arrivée.', false); return; }
+  showMsg('man-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const statut = currentUser.role === 'admin' ? 'valide' : 'attente';
+  const r = await api('ajouterPointage', { data: {
+    type: 'terrain', source: 'manuel', interNum: num, clientId: cid,
+    arrivee: ts1, depart: ts2, motif, statut
+  }});
+  if (r?.ok) {
+    showMsg('man-msg', `✅ Enregistré (${fmtDuree(Math.round((ts2-ts1)/60000))}). ${statut==='attente'?'En attente de validation.':''}`);
+    await chargerDonnees();
+  } else showMsg('man-msg', r?.message || 'Erreur.', false);
+}
+
+// ════════════════════════════════════════════
+//  MES HEURES
+// ════════════════════════════════════════════
+function chargerMesHeures() {
+  const periode = document.getElementById('mh-periode').value;
+  const { debut, fin } = getPeriodeTs(periode);
+  const mes = allPointages.filter(p =>
+    p.interNum === currentUser.numero &&
+    p.statut !== 'rejete' &&
+    p.depart &&
+    new Date(p.arrivee).getTime() >= debut &&
+    new Date(p.arrivee).getTime() <= fin
+  );
+  const totalMin = mes.reduce((s, p) => s + (Number(p.dureeMinutes) || 0), 0);
+  const valide = mes.filter(p => p.statut === 'valide').reduce((s, p) => s + (Number(p.dureeMinutes) || 0), 0);
+  const attente = mes.filter(p => p.statut === 'attente').reduce((s, p) => s + (Number(p.dureeMinutes) || 0), 0);
+  document.getElementById('mh-stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${fmtDuree(totalMin)}</div><div class="stat-lbl">Total</div></div>
+    <div class="stat"><div class="stat-val" style="color:#0F6E56">${fmtDuree(valide)}</div><div class="stat-lbl">Validées</div></div>
+    <div class="stat"><div class="stat-val" style="color:#BA7517">${fmtDuree(attente)}</div><div class="stat-lbl">En attente</div></div>`;
+  const rows = mes.sort((a, b) => new Date(b.arrivee) - new Date(a.arrivee)).map(p => {
+    const client = allClients.find(c => c.id === p.clientId);
+    const typeL = { teletravail: 'Télétravail', bureau: 'Bureau', formation: 'Formation', deplacement: 'Déplacement' };
+    const lieu = client ? `${client.prenom} ${client.nom}` : (typeL[p.typeAdmin] || '—');
+    const badge = p.statut === 'valide' ? '<span class="badge badge-green">Validé</span>' :
+      p.statut === 'attente' ? '<span class="badge badge-amber">En attente</span>' :
+      '<span class="badge badge-red">Rejeté</span>';
+    return `<tr><td>${fmtDate(p.arrivee)}</td><td>${lieu}</td>
+      <td>${fmtHeure(p.arrivee)}–${fmtHeure(p.depart)}</td>
+      <td><strong>${fmtDuree(Number(p.dureeMinutes))}</strong></td><td>${badge}</td>
+      <td>${p.source === 'manuel' ? '<span class="badge badge-amber">Manuel</span>' : ''}</td></tr>`;
+  }).join('');
+  document.getElementById('mh-content').innerHTML = rows ?
+    `<table><thead><tr><th>Date</th><th>Lieu/Type</th><th>Horaires</th><th>Durée</th><th>Statut</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table>` :
+    '<p style="color:#999;font-size:13px">Aucune heure enregistrée pour cette période.</p>';
+}
+
+// ════════════════════════════════════════════
+//  CLIENTS
+// ════════════════════════════════════════════
+async function ajouterClient() {
+  const p = document.getElementById('client-prenom').value.trim();
+  const n = document.getElementById('client-nom').value.trim();
+  const a = document.getElementById('client-adresse').value.trim();
+  if (!p || !n) { showMsg('client-msg', 'Prénom et nom obligatoires.', false); return; }
+  showMsg('client-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const r = await api('ajouterClient', { data: { prenom: p, nom: n, adresse: a } });
+  if (r?.ok) {
+    showMsg('client-msg', `${p} ${n} ajouté.`);
+    ['client-prenom', 'client-nom', 'client-adresse'].forEach(i => document.getElementById(i).value = '');
+    await chargerDonnees(); renderClients();
+  } else showMsg('client-msg', r?.message || 'Erreur.', false);
+}
+async function supprimerClient(id) {
+  if (!confirm('Supprimer ce client ?')) return;
+  await api('supprimerClient', { id }); await chargerDonnees(); renderClients();
+}
+function renderClients() {
+  const el = document.getElementById('client-list');
+  if (!allClients.length) { el.innerHTML = '<p style="color:#999;font-size:13px">Aucun client.</p>'; return; }
+  el.innerHTML = allClients.map(c =>
+    `<div class="card flex" style="justify-content:space-between">
+      <div class="flex"><div class="avatar">${initiales(c.prenom, c.nom)}</div>
+      <div><strong>${c.prenom} ${c.nom}</strong><br><span style="font-size:12px;color:#888">${c.adresse || '—'}</span></div></div>
+      <button class="btn btn-danger btn-sm" onclick="supprimerClient('${c.id}')">Supprimer</button>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  PERSONNEL
+// ════════════════════════════════════════════
+async function ajouterPersonnel() {
+  const p = document.getElementById('p-prenom').value.trim();
+  const n = document.getElementById('p-nom').value.trim();
+  let num = document.getElementById('p-num').value.trim();
+  const role = document.getElementById('p-role').value;
+  const pin = document.getElementById('p-pin').value.trim() || '1234';
+  if (!p || !n) { showMsg('p-msg', 'Prénom et nom obligatoires.', false); return; }
+  if (!num) {
+    const prefix = role === 'admin' ? 'ADM' : role === 'admin_assoc' ? 'SEC' : 'INT';
+    num = prefix + (allPersonnel.length + 1).toString().padStart(3, '0');
+  }
+  showMsg('p-msg', '<span class="spinner"></span>Enregistrement...', true);
+  const r = await api('ajouterUtilisateur', { data: { prenom: p, nom: n, numero: num, role, pin } });
+  if (r?.ok) {
+    showMsg('p-msg', `${p} ${n} (${num}) ajouté. PIN : ${pin}`);
+    ['p-prenom', 'p-nom', 'p-num', 'p-pin'].forEach(i => document.getElementById(i).value = '');
+    await chargerDonnees(); renderPersonnel();
+  } else showMsg('p-msg', r?.message || 'Erreur.', false);
+}
+async function supprimerPersonnel(id) {
+  if (!confirm('Supprimer ce membre ?')) return;
+  await api('supprimerUtilisateur', { id }); await chargerDonnees(); renderPersonnel();
+}
+function renderPersonnel() {
+  const el = document.getElementById('personnel-list');
+  if (!allPersonnel.length) { el.innerHTML = '<p style="color:#999;font-size:13px">Aucun membre.</p>'; return; }
+  const roleBadge = r => r === 'admin' ? '<span class="badge badge-purple">Admin</span>' :
+    r === 'admin_assoc' ? '<span class="badge badge-blue">Administratif</span>' :
+    '<span class="badge badge-green">Terrain</span>';
+  el.innerHTML = allPersonnel.map(p =>
+    `<div class="card flex" style="justify-content:space-between">
+      <div class="flex"><div class="avatar" style="background:#E6F1FB;color:#185FA5">${initiales(p.prenom, p.nom)}</div>
+      <div><strong>${p.prenom} ${p.nom}</strong> ${roleBadge(p.role)}<br>
+      <span style="font-size:12px;color:#888">${p.numero}</span></div></div>
+      <button class="btn btn-danger btn-sm" onclick="supprimerPersonnel('${p.id}')">Supprimer</button>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  RAPPORTS
+// ════════════════════════════════════════════
+function getPeriodeTs(p) {
+  const now = new Date();
+  let debut, fin;
+  if (p === 'semaine') {
+    const d = new Date(now); d.setDate(d.getDate() - d.getDay() + 1); d.setHours(0, 0, 0, 0);
+    debut = d.getTime(); fin = now.getTime();
+  } else if (p === 'semaine-1') {
+    const d = new Date(now); d.setDate(d.getDate() - d.getDay() - 6); d.setHours(0, 0, 0, 0);
+    debut = d.getTime();
+    const f = new Date(d); f.setDate(f.getDate() + 6); f.setHours(23, 59, 59, 999); fin = f.getTime();
+  } else if (p === 'mois') {
+    debut = new Date(now.getFullYear(), now.getMonth(), 1).getTime(); fin = now.getTime();
+  } else if (p === 'mois-1') {
+    debut = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+    fin = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999).getTime();
+  } else {
+    debut = new Date(document.getElementById('r-debut').value || now).getTime();
+    fin = new Date((document.getElementById('r-fin').value || now) + 'T23:59:59').getTime();
+  }
+  return { debut, fin };
+}
+function onPeriodeChange() {
+  const v = document.getElementById('r-periode').value;
+  document.getElementById('cd1').classList.toggle('hidden', v !== 'custom');
+  document.getElementById('cd2').classList.toggle('hidden', v !== 'custom');
+  genererRapport();
+}
+function initRapportFiltres() {
+  const si = document.getElementById('r-inter');
+  const sc = document.getElementById('r-client');
+  const vi = si.value, vc = sc.value;
+  // Admin voit tout, admin_assoc voit intervenants terrain
+  const liste = currentUser.role === 'admin'
+    ? allPersonnel
+    : allPersonnel.filter(p => p.role === 'terrain');
+  si.innerHTML = '<option value="">Tous</option>' + liste.map(p => `<option value="${p.numero}">${p.prenom} ${p.nom}</option>`).join('');
+  sc.innerHTML = '<option value="">Tous</option>' + allClients.map(c => `<option value="${c.id}">${c.prenom} ${c.nom}</option>`).join('');
+  si.value = vi; sc.value = vc;
+  // Masquer filtre client pour admin_assoc si pas pertinent
+  const adminTab = document.getElementById('tab-attente-btn');
+  if (adminTab) adminTab.style.display = currentUser.role === 'admin' ? '' : 'none';
+}
+function filtrerPointages(typeF) {
+  const { debut, fin } = getPeriodeTs(document.getElementById('r-periode').value);
+  const fi = document.getElementById('r-inter').value;
+  const fc = document.getElementById('r-client').value;
+  return allPointages.filter(p => {
+    if (!p.depart) return false;
+    const ts = new Date(p.arrivee).getTime();
+    if (ts < debut || ts > fin) return false;
+    if (fi && p.interNum !== fi) return false;
+    if (typeF === 'terrain' && p.type !== 'terrain') return false;
+    if (typeF === 'admin' && p.type !== 'admin') return false;
+    if (typeF === 'attente' && p.statut !== 'attente') return false;
+    if (typeF === 'valide' && p.statut !== 'valide') return false;
+    if (fc && p.clientId !== fc) return false;
+    // admin_assoc ne voit que les intervenants terrain dans les rapports
+    if (currentUser.role === 'admin_assoc' && p.type === 'admin' && p.interNum !== currentUser.numero) return false;
+    return true;
+  });
+}
+function genererRapport() {
+  const terrain = filtrerPointages('terrain').filter(p => p.statut === 'valide');
+  const admins  = filtrerPointages('admin').filter(p => p.statut === 'valide');
+  const attente = filtrerPointages('attente');
+  const ttTerrain = terrain.reduce((s, p) => s + (Number(p.dureeMinutes) || 0), 0);
+  const ttAdmin   = admins.reduce((s, p) => s + (Number(p.dureeMinutes) || 0), 0);
+
+  document.getElementById('r-stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${fmtDuree(ttTerrain + ttAdmin)}</div><div class="stat-lbl">Total heures</div></div>
+    <div class="stat"><div class="stat-val">${fmtDuree(ttTerrain)}</div><div class="stat-lbl">Terrain</div></div>
+    <div class="stat"><div class="stat-val">${fmtDuree(ttAdmin)}</div><div class="stat-lbl">Admin</div></div>
+    <div class="stat"><div class="stat-val" style="color:${attente.length ? '#BA7517' : '#1D9E75'}">${attente.length}</div><div class="stat-lbl">En attente</div></div>`;
+
+  // Synthèse
+  const parInter = {};
+  [...terrain, ...admins].forEach(p => {
+    if (!parInter[p.interNum]) parInter[p.interNum] = { terrain: 0, admin: 0, nb: 0 };
+    parInter[p.interNum].nb++;
+    if (p.type === 'terrain') parInter[p.interNum].terrain += Number(p.dureeMinutes) || 0;
+    else parInter[p.interNum].admin += Number(p.dureeMinutes) || 0;
+  });
+  const synthRows = Object.entries(parInter).map(([num, d]) => {
+    const per = allPersonnel.find(x => x.numero === num) || { prenom: num, nom: '' };
+    return `<tr><td>${per.prenom} ${per.nom}<br><span style="font-size:11px;color:#999">${num}</span></td>
+      <td><strong>${fmtDuree(d.terrain + d.admin)}</strong></td>
+      <td>${d.terrain ? fmtDuree(d.terrain) : '—'}</td>
+      <td>${d.admin ? fmtDuree(d.admin) : '—'}</td><td>${d.nb}</td></tr>`;
+  }).join('');
+  document.getElementById('r-synthese').innerHTML = synthRows ?
+    `<table><thead><tr><th>Intervenant</th><th>Total</th><th>Terrain</th><th>Admin</th><th>Nb</th></tr></thead><tbody>${synthRows}</tbody></table>` :
+    '<p style="color:#999;font-size:13px">Aucune donnée pour cette période.</p>';
+
+  // Détail terrain
+  const detRows = terrain.sort((a, b) => new Date(a.arrivee) - new Date(b.arrivee)).map(p => {
+    const per = allPersonnel.find(x => x.numero === p.interNum) || { prenom: p.interNum, nom: '' };
+    const cli = allClients.find(x => x.id === p.clientId) || { prenom: '?', nom: '' };
+    return `<tr><td>${fmtDate(p.arrivee)}</td><td>${per.prenom} ${per.nom}</td>
+      <td>${cli.prenom} ${cli.nom}</td><td>${fmtHeure(p.arrivee)}</td><td>${fmtHeure(p.depart)}</td>
+      <td><strong>${fmtDuree(Number(p.dureeMinutes))}</strong></td>
+      <td>${p.source === 'manuel' ? '<span class="badge badge-amber">Manuel</span>' : '<span class="badge badge-green">QR</span>'}</td></tr>`;
+  }).join('');
+  document.getElementById('r-detail').innerHTML = detRows ?
+    `<table><thead><tr><th>Date</th><th>Intervenant</th><th>Client</th><th>Arrivée</th><th>Départ</th><th>Durée</th><th>Source</th></tr></thead><tbody>${detRows}</tbody></table>` :
+    '<p style="color:#999;font-size:13px">Aucune intervention terrain.</p>';
+
+  // Admin
+  const typeL = { teletravail: 'Télétravail', bureau: 'Bureau', formation: 'Formation', deplacement: 'Déplacement' };
+  const admRows = admins.sort((a, b) => new Date(a.arrivee) - new Date(b.arrivee)).map(p => {
+    const per = allPersonnel.find(x => x.numero === p.interNum) || { prenom: p.interNum, nom: '' };
+    return `<tr><td>${fmtDate(p.arrivee)}</td><td>${per.prenom} ${per.nom}</td>
+      <td>${typeL[p.typeAdmin] || '—'}</td><td>${fmtHeure(p.arrivee)}–${fmtHeure(p.depart)}</td>
+      <td><strong>${fmtDuree(Number(p.dureeMinutes))}</strong></td><td>${p.commentaire || '—'}</td></tr>`;
+  }).join('');
+  document.getElementById('r-admin').innerHTML = admRows ?
+    `<table><thead><tr><th>Date</th><th>Nom</th><th>Type</th><th>Horaires</th><th>Durée</th><th>Commentaire</th></tr></thead><tbody>${admRows}</tbody></table>` :
+    '<p style="color:#999;font-size:13px">Aucune heure administrative.</p>';
+
+  // Attente (admin seulement)
+  if (currentUser.role === 'admin') {
+    const motifL = { telephone_decharge: 'Tél. déchargé', pas_reseau: 'Pas de réseau', qr_illisible: 'QR illisible', oubli: 'Oubli', autre: 'Autre' };
+    const attRows = attente.map(p => {
+      const per = allPersonnel.find(x => x.numero === p.interNum) || { prenom: p.interNum, nom: '' };
+      const cli = p.clientId ? allClients.find(x => x.id === p.clientId) || { prenom: '?', nom: '' } : null;
+      const lieu = cli ? `${cli.prenom} ${cli.nom}` : (typeL[p.typeAdmin] || '—');
+      return `<tr class="pending-row"><td>${fmtDate(p.arrivee)}</td><td>${per.prenom} ${per.nom}</td>
+        <td>${lieu}</td><td>${fmtHeure(p.arrivee)}–${fmtHeure(p.depart)}</td>
+        <td><strong>${fmtDuree(Number(p.dureeMinutes))}</strong></td>
+        <td>${p.source === 'manuel' ? '<span class="badge badge-amber">' + (motifL[p.motif] || 'Manuel') + '</span>' : '<span class="badge badge-blue">Télétravail</span>'}</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="validerPt('${p.id}')">✅</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="rejeterPt('${p.id}')">✗</button>
+        </td></tr>`;
+    }).join('');
+    document.getElementById('r-attente').innerHTML = attRows ?
+      `<table><thead><tr><th>Date</th><th>Nom</th><th>Client/Type</th><th>Horaires</th><th>Durée</th><th>Motif</th><th>Action</th></tr></thead><tbody>${attRows}</tbody></table>` :
+      '<p style="color:#999;font-size:13px">Aucune saisie en attente. ✅</p>';
+  }
+}
+
+async function validerPt(id) {
+  await api('mettreAJourStatut', { id, statut: 'valide' });
+  await chargerDonnees(); genererRapport();
+}
+async function rejeterPt(id) {
+  if (!confirm('Rejeter cette saisie ?')) return;
+  await api('mettreAJourStatut', { id, statut: 'rejete' });
+  await chargerDonnees(); genererRapport();
+}
+function switchRTab(name, btn) {
+  ['synthese', 'detail', 'admin', 'attente'].forEach(t => {
+    document.getElementById('rtab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab-inner').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function exporterCSV() {
+  const terrain = filtrerPointages('terrain').filter(p => p.statut === 'valide');
+  const admins  = filtrerPointages('admin').filter(p => p.statut === 'valide');
+  const tous = [...terrain, ...admins].sort((a, b) => new Date(a.arrivee) - new Date(b.arrivee));
+  const typeL = { teletravail: 'Télétravail', bureau: 'Bureau', formation: 'Formation', deplacement: 'Déplacement' };
+  const lines = ['Date;Nom;N°;Type;Client/Lieu;Arrivée;Départ;Durée (h);Source'];
+  tous.forEach(p => {
+    const per = allPersonnel.find(x => x.numero === p.interNum) || { prenom: p.interNum, nom: '' };
+    const cli = p.clientId ? allClients.find(x => x.id === p.clientId) || { prenom: '?', nom: '' } : null;
+    lines.push([
+      fmtDate(p.arrivee), `${per.prenom} ${per.nom}`, p.interNum,
+      p.type === 'admin' ? (typeL[p.typeAdmin] || 'Admin') : 'Terrain',
+      cli ? `${cli.prenom} ${cli.nom}` : '—',
+      fmtHeure(p.arrivee), fmtHeure(p.depart),
+      ((Number(p.dureeMinutes) || 0) / 60).toFixed(2), p.source
+    ].join(';'));
+  });
+  document.getElementById('export-zone').textContent = lines.join('\n');
+  document.getElementById('export-container').classList.remove('hidden');
+}
+function copierCSV() {
+  navigator.clipboard.writeText(document.getElementById('export-zone').textContent);
+  alert('CSV copié !');
+}
+
+// ════════════════════════════════════════════
+//  MON COMPTE
+// ════════════════════════════════════════════
+async function changerPIN() {
+  const old = document.getElementById('old-pin').value.trim();
+  const n1  = document.getElementById('new-pin').value.trim();
+  const n2  = document.getElementById('new-pin2').value.trim();
+  if (!old || !n1 || !n2) { showMsg('pin-msg', 'Remplissez tous les champs.', false); return; }
+  if (n1 !== n2) { showMsg('pin-msg', 'Les deux nouveaux PIN ne correspondent pas.', false); return; }
+  if (n1.length !== 4 || !/^\d+$/.test(n1)) { showMsg('pin-msg', 'Le PIN doit être 4 chiffres.', false); return; }
+  const r = await api('modifierPIN', { numero: currentUser.numero, ancienPin: old, nouveauPin: n1 });
+  if (r?.ok) showMsg('pin-msg', 'PIN modifié avec succès.');
+  else showMsg('pin-msg', r?.message || 'Erreur.', false);
+}
+
+// ════════════════════════════════════════════
+//  ADMIN / QR
+// ════════════════════════════════════════════
+function renderQRSelect() {
+  const s = document.getElementById('qr-select');
+  s.innerHTML = '<option value="">-- Choisir un client --</option>' +
+    allClients.map(c => `<option value="${c.id}">${c.prenom} ${c.nom}</option>`).join('');
+}
+function genererQR() {
+  const id = document.getElementById('qr-select').value;
+  if (!id) { document.getElementById('qr-zone').classList.add('hidden'); return; }
+  const client = allClients.find(c => c.id === id);
+  document.getElementById('qr-zone').classList.remove('hidden');
+  document.getElementById('qr-label').textContent = `QR Code — ${client.prenom} ${client.nom}`;
+  const div = document.getElementById('qr-canvas'); div.innerHTML = '';
+  const url = window.location.href.split('?')[0] + '?client=' + id;
+  new QRCode(div, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.H });
+}
+async function initialiserSheets() {
+  showMsg('init-msg', '<span class="spinner"></span>Initialisation...', true);
+  const r = await api('init');
+  if (r?.ok) showMsg('init-msg', r.message || 'Onglets créés avec succès.');
+  else showMsg('init-msg', r?.message || 'Erreur.', false);
+}
+</script>
+</body>
+</html>
